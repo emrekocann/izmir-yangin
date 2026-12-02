@@ -1,0 +1,18 @@
+# Ham veri betiklerle yeniden indirilir (betikler/01_indir.py)
+veri/ham/
+veri/islenmis/
+
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+.DS_Store
+.vscode/
+.claude/
+
+veri/katmanlar/
+
+# Model çıktıları 09_model.py ile yeniden üretilir
+veri/sonuc/*.tif
+veri/sonuc/*.png

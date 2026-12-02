@@ -1,0 +1,333 @@
+{
+ "model_alani_kare": 5989887,
+ "egitim_yanan_kare": 16833,
+ "egitim_yangin": 128,
+ "egitim_yanmayan_kare": 100000,
+ "blok_km": 10.0,
+ "variogram_menzil_km": 3.0,
+ "variogram": [
+  [
+   0.0,
+   1.0,
+   0.0764
+  ],
+  [
+   1.0,
+   2.0,
+   0.1646
+  ],
+  [
+   2.0,
+   3.0,
+   0.1868
+  ],
+  [
+   3.0,
+   5.0,
+   0.1851
+  ],
+  [
+   5.0,
+   7.5,
+   0.1837
+  ],
+  [
+   7.5,
+   10.0,
+   0.1849
+  ],
+  [
+   10.0,
+   15.0,
+   0.1875
+  ],
+  [
+   15.0,
+   20.0,
+   0.1903
+  ],
+  [
+   20.0,
+   30.0,
+   0.1932
+  ],
+  [
+   30.0,
+   50.0,
+   0.1902
+  ],
+  [
+   50.0,
+   80.0,
+   0.1919
+  ],
+  [
+   80.0,
+   150.0,
+   0.1965
+  ]
+ ],
+ "ozellikler": [
+  "yukseklik",
+  "egim",
+  "guneylik",
+  "tpi_1km",
+  "agac",
+  "cali",
+  "cayir",
+  "tarim",
+  "yapi",
+  "yaz_max_sicaklik",
+  "yillik_yagis",
+  "yaz_yagis",
+  "max_kuruluk",
+  "ruzgar",
+  "uzaklik_yol",
+  "uzaklik_toprak_yol",
+  "uzaklik_enerji",
+  "uzaklik_yerlesim",
+  "uzaklik_tarim",
+  "ndvi"
+ ],
+ "lgb_ayar": {
+  "n_estimators": 200,
+  "learning_rate": 0.05,
+  "num_leaves": 4,
+  "min_child_samples": 1000,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.6,
+  "reg_lambda": 10.0,
+  "random_state": 42,
+  "verbose": -1
+ },
+ "capraz": {
+  "blok_10km": {
+   "lr": {
+    "auc": 0.7431781726370819,
+    "ust10": 0.4553748343094364
+   },
+   "lgb": {
+    "auc": 0.7600226658943741,
+    "ust10": 0.46967131867423645
+   },
+   "ikisi": {
+    "auc": 0.7632645357333808,
+    "ust10": 0.5023507582166886
+   }
+  },
+  "blok_25km": {
+   "lr": {
+    "auc": 0.7381825147032615,
+    "ust10": 0.4305921842041798
+   },
+   "lgb": {
+    "auc": 0.727576347353413,
+    "ust10": 0.4371282809741725
+   },
+   "ikisi": {
+    "auc": 0.7397885629418405,
+    "ust10": 0.4703934685787849
+   }
+  },
+  "blok_50km": {
+   "lr": {
+    "auc": 0.7187287542327571,
+    "ust10": 0.41564455458166083
+   },
+   "lgb": {
+    "auc": 0.7044297430642191,
+    "ust10": 0.3493482106812073
+   },
+   "ikisi": {
+    "auc": 0.7225796833600666,
+    "ust10": 0.417635851322011
+   }
+  },
+  "rastgele": {
+   "lr": {
+    "auc": 0.7745367052812928,
+    "ust10": 0.5062393246239956
+   },
+   "lgb": {
+    "auc": 0.8573687744311768,
+    "ust10": 0.5759821594094433
+   },
+   "ikisi": {
+    "auc": 0.8290527279748113,
+    "ust10": 0.5710578176378177
+   }
+  }
+ },
+ "zamansal": {
+  "2024": {
+   "30ha": {
+    "yangin": 96,
+    "yanan_kare": 23751,
+    "auc": 0.6777408173352226,
+    "ust10": 0.22862195275988378,
+    "ust20": 0.3738368910782704,
+    "ust10_lr": 0.22601153635636395,
+    "ust10_lgb": 0.22487474211612143,
+    "ust10_yalniz_agac": 0.10955328196707508,
+    "yangin_basina_ust10_medyan": 0.1875,
+    "yarisi_ust10da_yangin_payi": 0.40860215053763443,
+    "il_bazinda_ust10": {
+     "İzmir": 0.5292331055429005,
+     "Manisa": 0.04306282722513089,
+     "Aydın": 0.1774600504625736,
+     "Denizli": 0.05964653902798233,
+     "Muğla": 0.1304163126593033,
+     "Uşak": 0.0296420581655481,
+     "Kütahya": 0.0,
+     "Afyonkarahisar": 0.18543046357615894
+    },
+    "izmir_yanan_kare": 7902,
+    "izmir_ust10": 0.21450265755504935,
+    "izmir_ust20": 0.3414325487218426
+   },
+   "hepsi": {
+    "yangin": 232,
+    "yanan_kare": 24726,
+    "auc": 0.6810653755495953,
+    "ust10": 0.24104181832888458,
+    "ust20": 0.38518159022890885,
+    "ust10_lr": 0.2348135565801181,
+    "ust10_lgb": 0.23792768745450132,
+    "ust10_yalniz_agac": 0.10745773679527623,
+    "yangin_basina_ust10_medyan": 0.4880952380952381,
+    "yarisi_ust10da_yangin_payi": 0.49,
+    "il_bazinda_ust10": {
+     "İzmir": 0.5443872049838265,
+     "Manisa": 0.0471190781049936,
+     "Aydın": 0.17890849405006154,
+     "Denizli": 0.0891089108910891,
+     "Muğla": 0.14072847682119205,
+     "Uşak": 0.029395452024403773,
+     "Kütahya": 0.0,
+     "Afyonkarahisar": 0.19829424307036247
+    },
+    "izmir_yanan_kare": 8347,
+    "izmir_ust10": 0.22187612315802085,
+    "izmir_ust20": 0.35593626452617705
+   }
+  },
+  "2025": {
+   "30ha": {
+    "yangin": 79,
+    "yanan_kare": 41214,
+    "auc": 0.7973547336782344,
+    "ust10": 0.5607317901683894,
+    "ust20": 0.6489542388508759,
+    "ust10_lr": 0.4842043965642743,
+    "ust10_lgb": 0.563740476537099,
+    "ust10_yalniz_agac": 0.10261076333284806,
+    "yangin_basina_ust10_medyan": 0.4254578754578755,
+    "yarisi_ust10da_yangin_payi": 0.44871794871794873,
+    "il_bazinda_ust10": {
+     "İzmir": 0.8311391170623758,
+     "Manisa": 0.07529137529137529,
+     "Aydın": 0.3599615014436959,
+     "Denizli": 0.02746566791510612,
+     "Muğla": 0.0343878954607978,
+     "Uşak": 0.0,
+     "Kütahya": 0.0,
+     "Afyonkarahisar": 0.04432505036937542
+    },
+    "izmir_yanan_kare": 26661,
+    "izmir_ust10": 0.4230523986347099,
+    "izmir_ust20": 0.6708300513859196
+   },
+   "hepsi": {
+    "yangin": 206,
+    "yanan_kare": 41997,
+    "auc": 0.7978206937217109,
+    "ust10": 0.5609924518417982,
+    "ust20": 0.6501416767864371,
+    "ust10_lr": 0.4838678953258566,
+    "ust10_lgb": 0.5637307426720957,
+    "ust10_yalniz_agac": 0.10179298521322952,
+    "yangin_basina_ust10_medyan": 0.6155015197568389,
+    "yarisi_ust10da_yangin_payi": 0.5055555555555555,
+    "il_bazinda_ust10": {
+     "İzmir": 0.8309614460503456,
+     "Manisa": 0.07919010123734534,
+     "Aydın": 0.3563636363636364,
+     "Denizli": 0.035471930906847624,
+     "Muğla": 0.050944669365722,
+     "Uşak": 0.0,
+     "Kütahya": 0.0,
+     "Afyonkarahisar": 0.046573519627411845
+    },
+    "izmir_yanan_kare": 27053,
+    "izmir_ust10": 0.4219864710013677,
+    "izmir_ust20": 0.6701659705023473
+   }
+  }
+ },
+ "son_model": {
+  "ndvi_yili": 2025,
+  "egitim_yanan_kare": 38931,
+  "egitim_yangin": 299,
+  "onem": {
+   "yukseklik": 0.165,
+   "max_kuruluk": 0.1383,
+   "ndvi": 0.1321,
+   "agac": 0.1103,
+   "yillik_yagis": 0.0909,
+   "yaz_max_sicaklik": 0.0875,
+   "tpi_1km": 0.0518,
+   "guneylik": 0.0347,
+   "uzaklik_enerji": 0.0342,
+   "egim": 0.0286,
+   "yaz_yagis": 0.0259,
+   "ruzgar": 0.0187,
+   "uzaklik_yol": 0.0154,
+   "cali": 0.0141,
+   "uzaklik_yerlesim": 0.0133,
+   "uzaklik_toprak_yol": 0.0131,
+   "uzaklik_tarim": 0.0103,
+   "tarim": 0.0102,
+   "cayir": 0.0034,
+   "yapi": 0.0022
+  },
+  "lr_yon": {
+   "yukseklik": -1.208,
+   "egim": 0.187,
+   "guneylik": 0.211,
+   "tpi_1km": 0.353,
+   "agac": -0.807,
+   "cali": -0.203,
+   "cayir": -0.062,
+   "tarim": -0.125,
+   "yapi": -0.056,
+   "yaz_max_sicaklik": -0.808,
+   "yillik_yagis": -0.548,
+   "yaz_yagis": 0.282,
+   "max_kuruluk": 0.918,
+   "ruzgar": 0.158,
+   "uzaklik_yol": 0.006,
+   "uzaklik_toprak_yol": -0.031,
+   "uzaklik_enerji": -0.183,
+   "uzaklik_yerlesim": 0.017,
+   "uzaklik_tarim": -0.081,
+   "ndvi": 0.878
+  },
+  "neden_gruplari": [
+   "Arazi",
+   "Örtü",
+   "İklim",
+   "İnsan",
+   "Yeşillik"
+  ],
+  "en_riskli_10_neden": {
+   "Arazi": 0.831,
+   "Örtü": 0.037,
+   "İklim": 0.035,
+   "İnsan": 0.004,
+   "Yeşillik": 0.093
+  },
+  "izmir_ege_en_riskli_10_km2": 2914.4,
+  "izmir_dogal_alan_km2": 8598.0
+ }
+}
