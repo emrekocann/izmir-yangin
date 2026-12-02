@@ -27,7 +27,7 @@ from rasterio.features import rasterize
 from rasterio.warp import Resampling, reproject
 from scipy.ndimage import distance_transform_edt
 
-from ortak import COZ, CRS, EGE, HAM, KATMAN, KOK, indir
+from ortak import COZ, CRS, EGE, HAM, KATMAN, KOK, indir, tr_baslik
 
 SONUC = KOK / "veri/sonuc"
 BINA_DIZIN_URL = "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
@@ -40,12 +40,6 @@ ILCE = HAM / "sinir/izmir_ilce.geojson"
 ESIK = 90  # risk_il_ici >= 90: İzmir'in en riskli %10'u
 ANA_MESAFE = 200
 MESAFELER = (0, 200, 500)  # 0: en riskli karenin kendisi
-
-
-def tr_baslik(ad: str) -> str:
-    """'ALİAĞA' -> 'Aliağa' (Python'un title() Türkçe İ/ı'yı bozar)."""
-    kucuk = ad.replace("I", "ı").replace("İ", "i").lower()
-    return " ".join(k[:1].replace("i", "İ").replace("ı", "I").upper() + k[1:] for k in kucuk.split())
 
 
 def izmir_penceresi():

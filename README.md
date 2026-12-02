@@ -2,6 +2,8 @@
 
 İzmir afet serisinin ikinci çalışması. İlki: [İzmir sel senaryosu](https://github.com/emrekocann/izmir-sel-senaryosu).
 
+**Canlı harita:** https://emrekocann.github.io/izmir-yangin/
+
 **Sorduğu soru:** İzmir'de bir sonraki orman yangını hangi bölgelerde daha olası ve o bölgelerde kaç bina ve kaç kişi yaşıyor?
 
 ## Neden önemli
@@ -29,6 +31,20 @@ Orman yangınıyla mücadele OGM'nin sorumluluğundadır. AFAD koordinasyon ve t
    - **Mekânsal blok doğrulama:** model, hiç görmediği bölgelerde sınanır. Yan yana kareler birbirine benzediği için rastgele ayırmak başarıyı yapay olarak şişirir.
    - **Zamansal test:** 2019–2023 ile eğitilir, 2024–2025 yangınlarıyla sınanır.
 4. **Etki:** Yüksek riskli alanlarda kalan bina ve nüfus, ilçe bazında.
+
+## Web haritası
+
+`docs/` klasöründeki site (GitHub Pages ile yayımlanabilir; sunucu gerekmez), İzmir sel senaryosu sitesiyle aynı düzende, Türkçe ve İngilizce:
+
+- **Risk:** güncel risk haritası. Bir yere tıklayınca o 100 m'lik karenin İzmir içindeki ve Ege genelindeki sırası, ve riski en çok neyin artırdığı görünür. Geçmiş yangınlar açılıp kapatılabilir.
+- **Etki:** riskli alana 200 m ya da 500 m yakın oturan kişi ve bina, ilçe ilçe.
+- **Sınama:** model yalnız 2019–2023 ile eğitildiğinde ne çizdiği ve 2024 ya da 2025'te gerçekten nerelerin yandığı, üst üste. Güncel haritada 2024–25 yangınları düşük riskli görünür (yakıt yandı), bu yüzden sınama ayrı haritayla gösterilir.
+
+Yerelde açmak için:
+
+```bash
+python -m http.server 8000 -d docs
+```
 
 ## Veri
 
@@ -140,6 +156,7 @@ En riskli %10'luk alanın %83'ünde riski en çok artıran grup arazi oluyor. Bu
 
 - `veri/sonuc/risk_yuzdelik.tif`: Ege'nin doğal örtülü alanı içinde risk sırası (0–99; 90 ve üstü en riskli %10).
 - `veri/sonuc/risk_il_ici.tif`: aynı sıra, her ilin kendi içinde. İzmir haritası bunu kullanır.
+- `veri/sonuc/risk_sinama_2024.tif`, `risk_sinama_2025.tif`: yalnız 2019–2023 ile eğitilmiş modelin o yıldan önceki haritası (sınama için).
 - `veri/sonuc/risk_neden.tif`: her karede riski en çok artıran grup (0 arazi, 1 örtü, 2 iklim, 3 insan, 4 yeşillik).
 - `veri/sonuc/model_sonuc.json`: bütün doğrulama sayıları, variogram ve önemler.
 
@@ -203,6 +220,7 @@ cd betikler
 ../venv/bin/python 08_ndvi.py      # Sentinel-2 yaz yeşilliği 2018–2025 (yıl başına ~30–60 dk); yarıda kalırsa kaldığı yerden sürer
 ../venv/bin/python 09_model.py     # model, doğrulama, risk haritası (~3 dk, 8 GB bellek yeter)
 ../venv/bin/python 10_etki.py      # bina (Microsoft, ~220 MB) ve nüfus (WorldPop, ~77 MB) ile ilçe etkisi
+../venv/bin/python 11_web.py       # docs/veri/: web haritasının görüntüleri ve GeoJSON'ları
 ```
 
 ## Durum
@@ -212,4 +230,4 @@ cd betikler
 - [x] Uydu yeşillik katmanı (Sentinel-2, yangın öncesi yaz)
 - [x] Model ve doğrulama
 - [x] Etki analizi (bina, nüfus)
-- [ ] Web haritası
+- [x] Web haritası

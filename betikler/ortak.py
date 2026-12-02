@@ -93,3 +93,9 @@ def kaydet_meta(ad: str, bilgi: dict) -> None:
     meta = json.loads(dosya.read_text()) if dosya.exists() else {}
     meta[ad] = bilgi
     dosya.write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+
+
+def tr_baslik(ad: str) -> str:
+    """'ALİAĞA' -> 'Aliağa' (Python'un title() Türkçe İ/ı'yı bozar)."""
+    kucuk = ad.replace("I", "ı").replace("İ", "i").lower()
+    return " ".join(k[:1].replace("i", "İ").replace("ı", "I").upper() + k[1:] for k in kucuk.split())

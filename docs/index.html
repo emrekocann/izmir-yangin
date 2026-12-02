@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İzmir orman yangını risk haritası — önce nereye?</title>
+<meta name="description" content="Açık veriyle İzmir için orman yangını risk haritası: Ege'de 2019–2025 yangınlarından öğrenen model, mekânsal ve zamansal sınama, riskli alanın yanında yaşayan nüfus ve bina, ilçe ilçe. Sentinel-2, EFFIS, Python, LightGBM, Leaflet.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="ust">
+  <a class="marka" href="#risk">
+    <b><span class="tr">İzmir Orman Yangını Riski</span><span class="en">İzmir Wildfire Risk</span></b>
+    <span><span class="tr">Açık veriyle: önce nereye?</span><span class="en">From open data: where first?</span></span>
+  </a>
+  <nav id="sekmeler" role="tablist" aria-label="Sekmeler / Tabs"></nav>
+  <div class="ust-sag">
+    <button type="button" class="dugme" data-hakkinda=""><span class="tr">Hakkında</span><span class="en">About</span></button>
+    <button type="button" class="dugme" id="dil" aria-label="Dil / Language">EN</button>
+  </div>
+</header>
+
+<main>
+  <div id="harita" aria-label="Harita / Map"></div>
+  <aside id="panel">
+    <button type="button" id="panel-kapat" aria-label="Paneli aç / kapat"><span></span></button>
+    <div id="panel-govde"><p class="soluk">Yükleniyor… / Loading…</p></div>
+  </aside>
+  <div id="lejant" aria-label="Lejant / Legend"></div>
+</main>
+
+<dialog id="hakkinda" aria-labelledby="hk-baslik">
+  <div class="hk-ust">
+    <div>
+      <div class="ust-etiket"><span class="tr">GeoAI vaka çalışması · İzmir afet serisi 2</span><span class="en">GeoAI case study · İzmir hazard series 2</span></div>
+      <h1 id="hk-baslik"><span class="tr">İzmir'de bir sonraki orman yangını nerede daha olası?</span><span class="en">Where is İzmir's next wildfire more likely?</span></h1>
+    </div>
+    <button type="button" class="dugme" data-kapat aria-label="Kapat / Close">✕</button>
+  </div>
+  <div class="hk-govde">
+    <p class="alt-baslik">
+      <span class="tr">Geçmiş yangınlardan öğrenen bir model, İzmir'deki orman, maki ve çayırlık alanı yangın riskine göre sıralıyor; riskli alanın yanında kaç kişi ve kaç bina olduğunu ilçe ilçe sayıyor. Yalnız açık veri.</span>
+      <span class="en">A model that learns from past fires ranks İzmir's forest, shrubland and grassland by wildfire risk and counts, district by district, how many people and buildings sit next to the riskiest land. Open data only.</span>
+    </p>
+    <p class="kunye">Emre Koçan · <span class="tr">Aralık 2026</span><span class="en">December 2026</span> ·
+      <a href="https://github.com/emrekocann/izmir-yangin"><span class="tr">Kaynak kod</span><span class="en">Source code</span></a> ·
+      <span class="tr">Seri 1:</span><span class="en">Series 1:</span> <a href="https://github.com/emrekocann/izmir-sel-senaryosu"><span class="tr">İzmir sel senaryosu</span><span class="en">İzmir flood scenario</span></a></p>
+    <nav class="hk-icindekiler">
+      <a href="#hk-ozet"><span class="tr">Özet</span><span class="en">Summary</span></a>
+      <a href="#hk-amac"><span class="tr">Amaç ve sınır</span><span class="en">Purpose and scope</span></a>
+      <a href="#hk-yontem"><span class="tr">Yöntem</span><span class="en">Method</span></a>
+      <a href="#hk-sinama"><span class="tr">Sınama</span><span class="en">Testing</span></a>
+      <a href="#hk-veri"><span class="tr">Veri</span><span class="en">Data</span></a>
+      <a href="#hk-sinir"><span class="tr">Sınırlılıklar</span><span class="en">Limitations</span></a>
+    </nav>
+
+    <h2 id="hk-ozet"><span class="tr">Özet</span><span class="en">Summary</span></h2>
+    <div class="ikili">
+      <div class="kutu iyi">
+        <p><b><span class="tr">Çalışan kısım</span><span class="en">What works</span></b></p>
+        <p class="tr">Model yalnız 2019–2023 yangınlarıyla eğitildi ve sonra gelen yangınlarla sınandı. 2025'te İzmir'in en riskli %10'luk alanı, İzmir'de yanan alanın <span data-doldur="z5-izmir"></span> kadarını içeriyordu; rastgele bir harita %10 verirdi.</p>
+        <p class="en">The model was trained on 2019–2023 fires only and then tested on the fires that followed. In 2025, İzmir's riskiest 10% contained <span data-doldur="z5-izmir"></span> of the area that burned in İzmir; a random map would give 10%.</p>
+        <p class="tr">İzmir'in en riskli <span data-doldur="riskli-km2"></span> km²'lik doğal alanına <span data-doldur="mesafe"></span> m'den yakın <b><span data-doldur="kisi"></span> kişi</b> ve <b><span data-doldur="bina"></span> bina</b> var.</p>
+        <p class="en"><b><span data-doldur="kisi"></span> people</b> and <b><span data-doldur="bina"></span> buildings</b> lie within <span data-doldur="mesafe"></span> m of İzmir's riskiest <span data-doldur="riskli-km2"></span> km² of natural land.</p>
+      </div>
+      <div class="kutu kotu">
+        <p><b><span class="tr">Sınırı</span><span class="en">Where it stops</span></b></p>
+        <p class="tr">2024'te sonuç zayıftı: İzmir için <span data-doldur="z4-izmir"></span>. Model kıyı kuşağını iyi tanıyor, ama Manisa, Uşak ve Denizli gibi iç bölgelerdeki yangınları büyük ölçüde kaçırıyor.</p>
+        <p class="en">2024 was weak: <span data-doldur="z4-izmir"></span> for İzmir. The model knows the coastal belt well but largely misses inland fires such as in Manisa, Uşak and Denizli.</p>
+        <p class="tr">Yangınların çoğu insan kaynaklı, ama kayıtlarda sebep yok. Model yeri gösterir, sebebi değil.</p>
+        <p class="en">Most fires are human-caused, but the records carry no cause. The model shows where, not why.</p>
+      </div>
+    </div>
+
+    <h2 id="hk-amac"><span class="tr">Amaç ve sınır</span><span class="en">Purpose and scope</span></h2>
+    <p class="tr">Yangın şeridi, ot temizliği, su noktası ve tahliye planı her yere aynı anda yapılamaz. Bu harita <b>"önce nereye?"</b> sorusuna açık veriyle, herkesin tekrar üretebileceği bir cevap vermeyi amaçlıyor.</p>
+    <p class="en">Firebreaks, vegetation clearing, water points and evacuation plans cannot be done everywhere at once. This map aims to answer <b>"where first?"</b> with open data, in a way anyone can reproduce.</p>
+    <ul class="tr">
+      <li><b>Yangının ne zaman çıkacağını söylemez.</b> Günlük yangın tehlikesi OGM ve EFFIS tarafından yayımlanır.</li>
+      <li><b>Yangının nasıl yayılacağını simüle etmez, anlık tespit etmez, sebebini bulmaz.</b></li>
+      <li><b>Resmî risk haritalarının yerine geçmez.</b> Açık veriyle yapılmış bağımsız bir ikinci görüştür.</li>
+    </ul>
+    <ul class="en">
+      <li><b>It does not say when a fire will start.</b> Daily fire danger is published by the forestry service (OGM) and EFFIS.</li>
+      <li><b>It does not simulate spread, detect fires in real time or find causes.</b></li>
+      <li><b>It does not replace official risk maps.</b> It is an independent second opinion built from open data.</li>
+    </ul>
+    <p class="kucuk"><span class="tr">Orman yangınıyla mücadele OGM'nin sorumluluğundadır; AFAD koordinasyon ve tahliyeden, İzmir Büyükşehir Belediyesi İtfaiyesi yerleşim alanlarından sorumludur.</span>
+      <span class="en">Forest firefighting is the forestry service's (OGM) responsibility; AFAD coordinates and evacuates; İzmir Metropolitan Fire Brigade covers settlements.</span></p>
+
+    <h2 id="hk-yontem"><span class="tr">Yöntem</span><span class="en">Method</span></h2>
+    <ul class="tr">
+      <li><b>Geçmiş yangınlar:</b> EFFIS'in uydu ile haritaladığı yanan alanlar. Tarla yangınları ayıklandı; yalnız orman, maki ve çayırda çıkan 30 hektar ve üstü yangınlar alındı (EFFIS küçük yangınları 2020'den sonra haritalamaya başladığı için).</li>
+      <li><b>Kareler:</b> Ege'nin 8 ili 100 m'lik karelere bölündü. Model yalnız orman, maki ve çayırlık karelerde (<span data-doldur="alan-km2"></span> km²) çalışır.</li>
+      <li><b>Her kare için:</b> yükseklik, eğim, bakı, sırt/vadi; ağaç, maki, çayır payı; yaz sıcaklığı, kuraklık, yağış, rüzgâr; yola, elektrik hattına, yerleşime uzaklık; ve <b>yangından önceki yazın uydu yeşilliği</b> (Sentinel-2). Yeşillik her yıl yeniden ölçülür; böylece yanan yerin yakıtının gittiği de görülür.</li>
+      <li><b>Model:</b> lojistik regresyon ile sade bir LightGBM'in ortalaması. Elde <span data-doldur="egitim-yangin"></span> büyük yangın var; karmaşık model yangın yerlerini ezberliyordu. Her yangının ağırlığı eşit: tek bir dev yangın modele baskın çıkmasın.</li>
+      <li><b>"Neden riskli?":</b> her karede kararı en çok yukarı çeken etken grubu (LightGBM'de SHAP, lojistik regresyonda katsayı katkısı).</li>
+      <li><b>Güncel harita:</b> 2019–2025'teki <span data-doldur="son-yangin"></span> yangınla eğitildi, 2025 yazının yeşilliğiyle çizildi. Sıra İzmir'in kendi içindedir.</li>
+    </ul>
+    <ul class="en">
+      <li><b>Past fires:</b> EFFIS satellite-mapped burned areas. Farmland fires removed; only fires of 30 ha or more in forest, shrubland or grassland kept (EFFIS began mapping small fires only after 2020).</li>
+      <li><b>Cells:</b> the 8 Aegean provinces on a 100 m grid. The model runs only on forest, shrub and grassland cells (<span data-doldur="alan-km2"></span> km²).</li>
+      <li><b>Per cell:</b> elevation, slope, aspect, ridge/valley; tree, shrub, grass share; summer heat, dryness, rainfall, wind; distance to roads, power lines, settlements; and <b>the pre-fire summer satellite greenness</b> (Sentinel-2, NDVI), re-measured every year so burned-out fuel is visible.</li>
+      <li><b>Model:</b> the average of a logistic regression and a shallow LightGBM. With only <span data-doldur="egitim-yangin"></span> large fires, the complex model memorised fire locations. Each fire carries equal weight so no single giant fire dominates.</li>
+      <li><b>"Why risky?":</b> the feature group pushing each cell's score up most (SHAP for LightGBM, coefficient contributions for the regression).</li>
+      <li><b>Current map:</b> trained on <span data-doldur="son-yangin"></span> fires from 2019–2025, drawn with summer 2025 greenness. Ranks are within İzmir.</li>
+    </ul>
+
+    <h2 id="hk-sinama"><span class="tr">Sınama</span><span class="en">Testing</span></h2>
+    <p class="tr">Başarı tek bir soruyla ölçüldü: <b>haritanın en riskli %10'luk alanı, yanan alanın ne kadarını içeriyor?</b> Rastgele bir harita %10 verir.</p>
+    <p class="en">Success is one question: <b>how much of the burned area lies in the map's riskiest 10%?</b> A random map gives 10%.</p>
+    <div class="tablo-sar"><table>
+      <tr><th><span class="tr">Sınama</span><span class="en">Test</span></th><th class="s"><span class="tr">Sonuç</span><span class="en">Result</span></th></tr>
+      <tr><td><span class="tr">Hiç görmediği <span data-doldur="blok-km"></span> km'lik bloklar (2019–2023)</span><span class="en">Unseen <span data-doldur="blok-km"></span> km blocks (2019–2023)</span></td><td class="s" data-doldur="blok10"></td></tr>
+      <tr><td><span class="tr">25 km / 50 km bloklar</span><span class="en">25 km / 50 km blocks</span></td><td class="s"><span data-doldur="blok25"></span> / <span data-doldur="blok50"></span></td></tr>
+      <tr><td><span class="tr">Rastgele bölme (yanıltıcı, şişkin)</span><span class="en">Random split (misleading, inflated)</span></td><td class="s" data-doldur="rastgele"></td></tr>
+      <tr><td><span class="tr">2024 yangınları, Ege / İzmir içi</span><span class="en">2024 fires, Aegean / within İzmir</span></td><td class="s"><span data-doldur="z4-ege"></span> / <span data-doldur="z4-izmir"></span></td></tr>
+      <tr><td><span class="tr">2025 yangınları, Ege / İzmir içi</span><span class="en">2025 fires, Aegean / within İzmir</span></td><td class="s"><span data-doldur="z5-ege"></span> / <span data-doldur="z5-izmir"></span></td></tr>
+      <tr><td><span class="tr">Karşılaştırma: yalnız "en ağaçlık %10" (2024 / 2025)</span><span class="en">Baseline: just "the most wooded 10%" (2024 / 2025)</span></td><td class="s"><span data-doldur="z4-agac"></span> / <span data-doldur="z5-agac"></span></td></tr>
+    </table></div>
+    <p class="tr">Blok boyu, model hatalarının birbirine benzediği uzaklıktan seçildi (yaklaşık <span data-doldur="menzil-km"></span> km, yani bir yangın boyu); bir yangının bütün kareleri aynı bloğa düşer. Model seçimi yalnız bloklarla yapıldı; 2024–2025 sonuçlarına bakılarak ayar yapılmadı.</p>
+    <p class="en">Block size comes from the distance over which model errors stay similar (about <span data-doldur="menzil-km"></span> km, the size of one fire); all cells of a fire fall in the same block. The model was chosen on blocks only; nothing was tuned on the 2024–2025 results.</p>
+
+    <h2 id="hk-veri"><span class="tr">Veri</span><span class="en">Data</span></h2>
+    <div class="tablo-sar"><table>
+      <tr><th><span class="tr">Veri</span><span class="en">Data</span></th><th><span class="tr">Kaynak</span><span class="en">Source</span></th></tr>
+      <tr><td><span class="tr">Yanan alanlar</span><span class="en">Burned areas</span></td><td>EFFIS (Copernicus)</td></tr>
+      <tr><td><span class="tr">Uydu yeşilliği</span><span class="en">Satellite greenness</span></td><td>Sentinel-2 L2A, 2018–2025</td></tr>
+      <tr><td><span class="tr">Arazi örtüsü</span><span class="en">Land cover</span></td><td>ESA WorldCover 2020</td></tr>
+      <tr><td><span class="tr">Yükseklik</span><span class="en">Elevation</span></td><td>Copernicus DEM GLO-90</td></tr>
+      <tr><td><span class="tr">İklim</span><span class="en">Climate</span></td><td>CHELSA v2.1 (1981–2010)</td></tr>
+      <tr><td><span class="tr">Yol, elektrik hattı</span><span class="en">Roads, power lines</span></td><td>OpenStreetMap</td></tr>
+      <tr><td><span class="tr">Bina</span><span class="en">Buildings</span></td><td>Microsoft Global ML Building Footprints</td></tr>
+      <tr><td><span class="tr">Nüfus</span><span class="en">Population</span></td><td>WorldPop 2025 (100 m)</td></tr>
+      <tr><td><span class="tr">İlçe sınırları</span><span class="en">District boundaries</span></td><td>TKGM</td></tr>
+    </table></div>
+
+    <h2 id="hk-sinir"><span class="tr">Sınırlılıklar</span><span class="en">Limitations</span></h2>
+    <ul class="tr">
+      <li><b>Az yangın.</b> Eğitimde 30 ha ve üstü <span data-doldur="egitim-yangin"></span> yangın var; model bu yüzden sade tutuldu.</li>
+      <li><b>Örtü haritası 2020 tarihli,</b> ve makiyi az gösteriyor. Yeşillik her yıl ölçüldüğü için bu kısmen dengeleniyor.</li>
+      <li><b>OSM'de köy elektrik hatları büyük ölçüde yok;</b> yalnız büyük iletim hatları haritalanmış.</li>
+      <li><b>İklim uzun dönem ortalamasıdır:</b> o günkü hava değil, yerin iklim karakteri.</li>
+      <li><b>Nüfus orada yaşayanları sayar,</b> yazlık nüfusu saymaz. Kıyı ilçelerinde yazın etki çok daha büyüktür.</li>
+      <li><b>"En riskli %10" İzmir içinde bir sıradır.</b> Açık renkli yerler güvenli değildir.</li>
+    </ul>
+    <ul class="en">
+      <li><b>Few fires.</b> Training has <span data-doldur="egitim-yangin"></span> fires of 30 ha or more, so the model is kept simple.</li>
+      <li><b>The land-cover map is from 2020</b> and under-represents Mediterranean shrubland. Yearly greenness partly compensates.</li>
+      <li><b>Village power lines are largely missing from OSM;</b> mostly transmission lines are mapped.</li>
+      <li><b>Climate is a long-term average:</b> the character of the place, not the weather of the day.</li>
+      <li><b>Population counts residents,</b> not summer visitors. In coastal districts the summer exposure is much larger.</li>
+      <li><b>"Riskiest 10%" is a rank within İzmir.</b> Light areas are not safe.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

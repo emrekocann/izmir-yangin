@@ -25,7 +25,7 @@ Doğrulama:
 Son model 2019–2025 yangınlarıyla eğitilir ve 2025 yazı yeşilliğiyle güncel harita üretir.
 
 Çıktılar: veri/sonuc/risk_yuzdelik.tif (Ege içi sıra), risk_il_ici.tif (il içi sıra),
-risk_neden.tif, model_sonuc.json
+risk_neden.tif, risk_sinama_2024/2025.tif (sınama haritaları), model_sonuc.json
 """
 import json
 import time
@@ -196,6 +196,21 @@ def sira(p):
     return out
 
 
+def il_ici_yaz(hedef, p, idx, il, sekil, aciklama):
+    """Skoru her ilin kendi doğal alanı içinde sıraya çevirip GeoTIFF yazar; sırayı döndürür."""
+    deger = np.empty(idx.size, dtype=np.uint8)
+    for i in range(1, len(EGE) + 1):
+        deger[il == i] = sira(p[il == i])
+    pr = profil()
+    pr.update(dtype="uint8", nodata=255)
+    izgara = np.full(sekil[0] * sekil[1], 255, dtype=np.uint8)
+    izgara[idx] = deger
+    with rasterio.open(hedef, "w", **pr) as d:
+        d.write(izgara.reshape(sekil), 1)
+        d.update_tags(1, aciklama=aciklama + " (0 en düşük, 99 en riskli %1)")
+    return deger
+
+
 def alan_skor(model, idx, X, yil_ndvi):
     n = ndvi(yil_ndvi, idx)
     return np.concatenate([model.skor(np.column_stack([X[i:i + PARCA], n[i:i + PARCA]]))
@@ -324,6 +339,9 @@ def main():
             print(f"      yangın başına medyan %{100 * k['yangin_basina_ust10_medyan']:.0f}; il bazında (Ege eşiği): "
                   + ", ".join(f"{g} %{100 * v:.0f}" for g, v in k["il_bazinda_ust10"].items()))
         sonuc["zamansal"][str(y)] = kayit
+        # Sınama haritası: bu yılın yangınlarından ÖNCE bilinenle üretilmiş il içi sıra (web sitesi için)
+        il_ici_yaz(SONUC / f"risk_sinama_{y}.tif", p, idx, il, sekil,
+                   f"Sınama: 2019–2023 yangınlarıyla eğitilmiş model, {y - 1} yazı yeşilliği; il içi risk sırası")
 
     # --- son model: 2019–2025, güncel harita 2025 yazı yeşilliğiyle
     if not (KATMAN / "ndvi_2025.tif").exists():

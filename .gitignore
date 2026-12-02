@@ -16,3 +16,6 @@ veri/katmanlar/
 # Model çıktıları 09_model.py ile yeniden üretilir
 veri/sonuc/*.tif
 veri/sonuc/*.png
+
+# Tanıtım videoları
+*.mp4
