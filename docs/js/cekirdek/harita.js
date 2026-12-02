@@ -120,12 +120,38 @@ export function haritaKur(kapsayici, panel, site) {
   const harita = L.map(kapsayici, { zoomControl: false, minZoom: 7, maxZoom: 17, zoomSnap: 0.25, fadeAnimation: false });
   L.control.zoom({ position: 'topright' }).addTo(harita);
   const altlik = `${ESRI}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
-  L.tileLayer(altlik, { maxNativeZoom: 8, maxZoom: 13, zIndex: 0 }).addTo(harita);
+  /* Uzaklaşırken boşluk kalmasın diye kaba bir yedek altlık (z8) alttan görünür.
+     Yalnız il ölçeğine yakın kullanılır: yakında 10 kattan fazla büyüyüp kıyı ve
+     ilçe çizgilerini, net karolar gelene kadar bulanık gösteriyordu. */
+  const YEDEK_SON = 9.75;
+  const yedek = L.tileLayer(altlik, { maxNativeZoom: 8, maxZoom: YEDEK_SON, zIndex: 0 }).addTo(harita);
+  // flyTo boyunca Leaflet eski karoları silmez: eşik aşılınca yedek hemen gizlenir
+  const yedekAyarla = () => {
+    const kap = yedek.getContainer();     // harita ilk konumlanana kadar katman kutusu yok
+    if (kap) kap.style.visibility = harita.getZoom() > YEDEK_SON ? 'hidden' : '';
+  };
+  harita.on('zoom zoomend', yedekAyarla);
   L.tileLayer(altlik, { maxNativeZoom: 16, maxZoom: 17, attribution: ATIF }).addTo(harita);
-  harita.createPane('etiket').style.zIndex = 450;
-  harita.getPane('etiket').style.pointerEvents = 'none';
-  L.tileLayer(`${ESRI}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+  const etiketPani = harita.createPane('etiket');
+  etiketPani.style.zIndex = 450;
+  etiketPani.style.pointerEvents = 'none';
+  etiketPani.style.transition = 'opacity .3s';
+  const etiket = L.tileLayer(`${ESRI}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
     { maxNativeZoom: 16, maxZoom: 17, pane: 'etiket' }).addTo(harita);
+  /* Yakınlaşınca Leaflet eski ölçeğin yer adı karolarını büyütür: yazılar bir an
+     dev puntoyla görünür. Yer adları yakınlaşma boyunca gizlenir, yeni ölçeğin
+     karoları inince geri gelir. */
+  /* flyTo boyunca Leaflet çizgileri (il sınırı, ilçeler, geçmiş yangınlar) yeniden
+     çizmez, resim gibi büyütür: kıyı boyunca sınır kalın ve bulanık görünür.
+     Uçuşun her adımında çizgiler yeni ölçekte yeniden çizilir. (Fare tekerleği
+     yakınlaşması CSS ile canlanır ve 'zoom' olayını yalnız sonunda verir.) */
+  harita.on('zoom', () => harita.eachLayer((k) => { if (k instanceof L.Renderer && k._map) k._reset(); }));
+
+  let yakinlasiyor = false;
+  const etiketGoster = () => { if (!yakinlasiyor && !etiket.isLoading()) etiketPani.style.opacity = 1; };
+  harita.on('zoomstart', () => { yakinlasiyor = true; etiketPani.style.opacity = 0; });
+  harita.on('zoomend', () => { yakinlasiyor = false; setTimeout(etiketGoster, 0); });
+  etiket.on('load', etiketGoster);
 
   const gorselSinir = L.latLngBounds(site.sinir);
   let ilSiniri = gorselSinir;
